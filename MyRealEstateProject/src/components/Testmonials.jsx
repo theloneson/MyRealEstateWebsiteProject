@@ -1,38 +1,53 @@
-import React from 'react'
-import { assets, testimonialsData } from '../assets/assets'
-import { motion } from 'framer-motion'
+
+import { assets, testimonialsData } from "../assets/assets";
+import { motion } from "framer-motion";
 
 const Testmonials = () => {
   return (
-    <motion.div 
-    initial={{opacity: 0, x:100}}
-    transition={{duration:1}}
-    whileInView={{opacity: 1, x:0}}
-    viewport={{once:true}}
+    <motion.section
+      id="Testimonials"
+      initial={{ opacity: 0, x: 100 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.8 }}
+      viewport={{ once: true }}
+      className="container mx-auto px-6 md:px-12 lg:px-32 py-16"
+    >
+      <h2 className="text-3xl sm:text-4xl font-bold mb-2 text-center text-slate-900">
+        Customer <span className="text-sky-600 font-medium">Testimonials</span>
+      </h2>
 
-    className='container mx-auto py-10 lg:px-32 w-full overflow-hidden' id='Testimonials'>
-        <h1 className='text-2xl sm:text-4xl font-bold mb-2 text-center'>Customer 
-            <span className='underline underline-offset-4 decoration-1 font-light'> Testimonials</span></h1>
-        <p className='text-center text-gray-500 mb-12 max-w-80 mx-auto'>Real Stories from Those Who Found Home with Us</p>
+      <p className="text-center text-slate-600 mb-12 max-w-2xl mx-auto">
+        Real stories from clients who moved in and trusted our process.
+      </p>
 
-        <div className='flex flex-wrap justify-center gap-8'>
-        {testimonialsData.map((testimonials, index)=>(
-            <div key={index} className='max-w-[340px] border shadow-lg rounded px-8 py-12 text-center'>
-                <img className='w-20 h-20 rounded-full mx-auto mb-4' src={testimonials.image} alt={testimonials.alt} />
-                <h2 className='text-xl text-gray-700 font-medium'>{testimonials.name}</h2>
-                <p className='text-gray-500 mb-4 text-sm'>{testimonials.title}</p>
-                <div className='flex justify-center gap-1 text-red-500 mb-4'>
-                    {Array.from({length: testimonials.rating}, (item, index)=>(
-                        <img key = {index} src= {assets.star_icon} ></img>
-                    ))}
-                </div>
-                <p className='text-gray-600'>{testimonials.text}</p>
+      <div className="flex flex-wrap justify-center gap-8">
+        {testimonialsData.map((t, i) => (
+          <blockquote
+            key={i}
+            className="max-w-[340px] bg-white border rounded-2xl shadow-sm p-6 text-center"
+          >
+            <img
+              className="w-20 h-20 rounded-full mx-auto mb-4 object-cover"
+              src={t.image}
+              alt={t.alt || t.name}
+            />
+            <h3 className="text-lg text-slate-800 font-semibold">{t.name}</h3>
+            <p className="text-sm text-slate-500 mb-3">{t.title}</p>
 
+            <div className="flex justify-center gap-1 mb-4">
+              {Array.from({ length: t.rating }).map((_, rIdx) => (
+                <img key={rIdx} src={assets.star_icon} alt="star" className="w-4 h-4" />
+              ))}
             </div>
-        ))}
-        </div>
-    </motion.div>
-  )
-}
 
-export default Testmonials
+            <p className="text-slate-700 text-sm">{t.text}</p>
+          </blockquote>
+        ))}
+      </div>
+
+      {/* NOTE: To change the co-founder image/name, update `testimonialsData` in assets/assets.js */}
+    </motion.section>
+  );
+};
+
+export default Testmonials;

@@ -1,90 +1,110 @@
-import React, { useEffect, useState } from 'react'
-import { assets, projectsData } from '../assets/assets'
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from "react";
+import { assets, projectsData } from "../assets/assets";
+import { motion } from "framer-motion";
 
 const Projects = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [cardsToShow, setCardsToShow] = useState(1);
 
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [cardsToShow, setCardsToShow] = useState(1);
+  useEffect(() => {
+    const updateCardsToShow = () => {
+      if (window.innerWidth >= 1280) setCardsToShow(3);
+      else if (window.innerWidth >= 768) setCardsToShow(2);
+      else setCardsToShow(1);
+    };
+    updateCardsToShow();
+    window.addEventListener("resize", updateCardsToShow);
+    return () => window.removeEventListener("resize", updateCardsToShow);
+  }, []);
 
-    useEffect(()=>{
-        const updateCardsToShow = () =>{
-            if(window.innerWidth >= 1024){
-                setCardsToShow(projectsData.length);
-            }else{
-                setCardsToShow(1)
-            };
+  const nextProject = () => {
+    setCurrentIndex((p) => (p + 1) % projectsData.length);
+  };
+  const prevProject = () => {
+    setCurrentIndex((p) => (p - 1 + projectsData.length) % projectsData.length);
+  };
 
-        };
-
-            updateCardsToShow();
-
-            window.addEventListener('resize', updateCardsToShow);
-            return ()=>   window.removeEventListener('resize', updateCardsToShow);
-
-
-        
-
-    }, [])
-
-    const nextProject = () =>{
-        setCurrentIndex((prevIndex)=>(prevIndex + 1) % projectsData.length)
-    }
-
-    const prevProject = () =>{
-        setCurrentIndex((prevIndex)=>prevIndex === 0 ? projectsData.length - 1 : prevIndex - 1)
-    }
-
+  // calculate translate percentage per card width
+  const translatePercent = (currentIndex * (100 / cardsToShow)).toFixed(2);
 
   return (
-    <motion.div 
-    initial={{opacity: 0, x:-200}}
-    transition={{duration:1}}
-    whileInView={{opacity: 1, x:0}}
-    viewport={{once:true}}
+    <motion.section
+      id="Projects"
+      initial={{ opacity: 0, x: -120 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.8 }}
+      viewport={{ once: true }}
+      className="container mx-auto px-6 md:px-12 lg:px-32 py-20"
+    >
+      <h2 className="text-3xl sm:text-4xl font-bold mb-2 text-center text-slate-900">
+        Projects <span className="text-sky-600 font-medium">Completed</span>
+      </h2>
+      <p className="text-center text-slate-600 mb-8 max-w-2xl mx-auto">
+        Crafting spaces that stand the test of time. Browse a selection of our latest work.
+      </p>
 
-    className='container mx-auto py-4 pt-20 px-6 md:px-20 lg:px-32 my-20 w-full
-    overflow-hidden' id= 'Projects'>
-      <h1 className='text-2xl sm:text-4xl font-bold mb-2 text-center'>Projects <span className='
-      underline underline-offset-4 decoration-1 under font-light'>Completed</span></h1> 
-      <p className='text-center text-gray-500 mb-8 max-w-80 mx-auto'>Crafting Spaces, 
-        Building Legacies-Explore Our Portfolio</p>
-
-        {/* Slider buttons */}
-
-        <div className='flex justify-end items-center mb-8'>
-            <button onClick={prevProject} className='p-3 bg-gray-200 rounded mr-2' aria-label='Previous Projects'>
-                <img src={assets.left_arrow} alt="Previous" />
-            </button>
-            <button onClick={nextProject} className='p-3 bg-gray-200 rounded mr-2' aria-label='Next Projects'>
-                <img src={assets.right_arrow} alt="Next" />
-            </button>
+      <div className="flex items-center justify-between mb-6">
+        <div />
+        <div className="flex gap-2">
+          <button
+            onClick={prevProject}
+            aria-label="Previous"
+            className="p-2 bg-white border rounded-md shadow hover:shadow-md transition"
+          >
+            <img src={assets.left_arrow} alt="prev" className="w-5 h-5" />
+          </button>
+          <button
+            onClick={nextProject}
+            aria-label="Next"
+            className="p-2 bg-white border rounded-md shadow hover:shadow-md transition"
+          >
+            <img src={assets.right_arrow} alt="next" className="w-5 h-5" />
+          </button>
         </div>
+      </div>
 
-            {/* projects slider container */}
-
-            <div className='overflow-hidden'>
-                <div className='flex gap-8 transition-transform duration-500 ease-in-out'
-                style={{transform: `translateX(-${(currentIndex * 100)  / cardsToShow}%)`}}>
-                    {projectsData.map((project, index)=>(
-                        <div key={index} className='relative flex-shrink-0 w-full sm:w-1/4'>
-                            <img src={project.image} alt={project.title} className='w-full h-auto mb-14'/>
-                            <div className='absolute left-0 right-0 bottom-5 flex justify-center'>
-                                <div className='inline-block bg-white w-3/4 px-4 py-2 shadow-md'>
-                                    <h2 className='text-xl font-semibold text-gray-800'>
-                                        {project.title}
-                                    </h2>
-                                    <p className='text-gray-500 text-sm'>
-                                        {project.price}  <span className='px-1'></span> {project.location}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+      <div className="overflow-hidden">
+        <div
+          className="flex gap-8 transition-transform duration-700 ease-in-out"
+          style={{ transform: `translateX(-${translatePercent}%)` }}
+        >
+          {projectsData.map((project, idx) => (
+            <article
+              key={idx}
+              className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/3"
+              aria-hidden={Math.abs(idx - currentIndex) > 3}
+            >
+              <div className="rounded-xl overflow-hidden shadow-lg bg-white">
+                <div className="h-56 md:h-64 w-full relative">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="object-cover w-full h-full"
+                    loading="lazy"
+                    style={{ minHeight: "200px" }}
+                  />
                 </div>
-            </div>
-    </motion.div>
-  )
-}
 
-export default Projects
+                <div className="p-5">
+                  <h3 className="text-lg font-semibold text-slate-900">{project.title}</h3>
+                  <p className="text-sm text-slate-600 mt-1">{project.location}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <p className="text-slate-700 font-medium">{project.price}</p>
+                    <a
+                      href="#Contact"
+                      className="text-sm inline-block px-3 py-1 rounded-md bg-sky-600 text-white hover:bg-sky-700 transition"
+                    >
+                      Enquire
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </motion.section>
+  );
+};
+
+export default Projects;
